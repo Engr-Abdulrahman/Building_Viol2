@@ -150,7 +150,8 @@
         .filtered-card .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
         .filtered-amount { font-size: 1.2rem; font-weight: 600; color: #d4873a; direction: ltr; }
         .filtered-date { background: #050302; padding: 0.15rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-family: monospace; color: #b89a7a; }
-        .filtered-desc { font-size: 0.85rem; color: #e8dcd0; text-align: center; }
+        .filtered-desc { font-size: 0.9rem; color: #e8dcd0; text-align: center; }
+        .filtered-dates { font-size: 0.9rem; color: #c9b09d; direction: ltr; text-align: center; }
         .no-results { text-align: center; padding: 2rem; color: #b89a7a; }
 
         .cards-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
@@ -204,32 +205,24 @@
             word-break: break-word; padding: 0.2rem 0; border-right: 2px solid rgba(109, 74, 42, 0.4);
             padding-right: 0.5rem; text-align: center; font-family: 'IBM Plex Sans Arabic', sans-serif;
         }
-        .meta-row {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 0.4rem; font-size: 0.75rem; color: #b89a7a;
-        }
-        .meta-item { background: rgba(0,0,0,0.3); padding: 0.1rem 0.5rem; border-radius: 6px; direction: ltr; }
 
         /* سطر التاريخين */
         .dates-row {
             display: flex; justify-content: center; align-items: center;
-            flex-wrap: wrap; gap: 0.3rem; font-size: 0.8rem; font-weight: 600;
+            flex-wrap: wrap; gap: 0.3rem; font-size: 0.9rem; font-weight: 600;
             color: #c9b09d; background: rgba(0,0,0,0.25); padding: 0.3rem 0.5rem;
             border-radius: 6px; direction: ltr; text-align: center;
         }
         .dates-row .date-item { display: inline-block; white-space: nowrap; }
         .dates-row .date-sep { color: #6d4a2a; }
 
-        .bottom-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.1rem; }
-        .date-value {
-            font-family: 'IBM Plex Sans Arabic', monospace; font-size: 0.9rem; font-weight: 600;
-            background: rgba(0, 0, 0, 0.3); padding: 0.15rem 0.6rem; border-radius: 6px;
-            direction: ltr; color: #b89a7a; display: inline-block;
-        }
+        .bottom-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.1rem; }
+
         .remaining-time {
             font-family: 'IBM Plex Sans Arabic', monospace; font-size: 0.9rem; font-weight: 700;
-            background: rgba(0, 0, 0, 0.3); padding: 0.15rem 0.6rem; border-radius: 6px;
-            direction: ltr; display: inline-block; color: #d4873a; border: 1px solid rgba(61, 42, 26, 0.3);
+            background: rgba(0, 0, 0, 0.3); padding: 0.3rem 0.6rem; border-radius: 6px;
+            direction: ltr; display: block; text-align: center; color: #d4873a;
+            border: 1px solid rgba(61, 42, 26, 0.3); margin-top: 0.25rem;
         }
         .remaining-time.success { color: #5aaa7a; border-color: #3a5a4a; }
         .remaining-time.urgent { color: #da4a3a; border-color: #5a2a1a; }
@@ -269,10 +262,6 @@
             font-size: 0.75rem; font-weight: 500; font-family: 'IBM Plex Sans Arabic', sans-serif;
             cursor: default; opacity: 0.7;
         }
-        .objection-note {
-            font-size: 0.72rem; color: #c9b09d; background: rgba(0,0,0,0.25);
-            border-radius: 6px; padding: 0.35rem 0.5rem; line-height: 1.35; text-align: center;
-        }
         .footer-company {
             margin-top: 2rem; text-align: center; font-size: 0.85rem; background: #0f0805;
             padding: 0.8rem; border-radius: 10px; color: #a07a5a;
@@ -282,20 +271,20 @@
         @media (max-width: 480px) {
             body { padding: 0.8rem; }
             .amount-value-large { font-size: 1.6rem; }
-            .desc-value { font-size: 1rem; }
+            .desc-value { font-size: 0.9rem; }
             .serial-number { font-size: 0.9rem; padding: 0.2rem 0.65rem; }
             .date-value, .status-value, .remaining-time { font-size: 0.9rem; padding: 0.15rem 0.5rem; }
             .thumbnail-container img { height: 80px; }
             .modal-header h3 { font-size: 1rem; }
             .category-summary .summary-amount { font-size: 1.4rem; }
             .image-modal-container { width: 98%; height: 95vh; }
-            .dates-row { font-size: 0.72rem; }
+            .dates-row { font-size: 0.9rem; }
         }
         @media (max-width: 380px) {
             .amount-value-large { font-size: 1.4rem; }
-            .desc-value { font-size: 0.95rem; }
+            .desc-value { font-size: 0.9rem; }
             .thumbnail-container img { height: 60px; }
-            .dates-row { font-size: 0.68rem; }
+            .dates-row { font-size: 0.9rem; }
         }
         .filtered-cards-grid::-webkit-scrollbar { width: 4px; }
         .filtered-cards-grid::-webkit-scrollbar-track { background: #050302; border-radius: 4px; }
@@ -363,44 +352,43 @@
             init();
         }, 2600);
 
-       
         const violations = [
-            { id: 1, fileName: "261124-1.png", violationNo: "V-10523084", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 30/01/2027", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-24", licenseNo: "460116377930", repetition: 1, lastObjection: "2027-01-30", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 2, fileName: "261028-1.png", violationNo: "V-10545879", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 25/01/2027", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-10-28", licenseNo: "470120196978", repetition: 1, lastObjection: "2027-01-25", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 3, fileName: "261028-2.png", violationNo: "V-10545987", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 25/01/2027", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-10-28", licenseNo: "470822647413", repetition: 1, lastObjection: "2027-01-25", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 4, fileName: "261110-1.png", violationNo: "V-10320432", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 24/01/2027", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-10", licenseNo: "460216530623", repetition: 2, lastObjection: "2027-01-24", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 5, fileName: "261110-2.png", violationNo: "V-10320335", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 23/01/2027", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-10", licenseNo: "470320762698", repetition: 1, lastObjection: "2027-01-23", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 6, fileName: "260914.png", violationNo: "V-9547779", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1715971 وحالته منتهي", description: "وجود مظلات أو هناجر خارج حدود البناء", dateIssued: "2026-09-14", licenseNo: "470120086473", repetition: 1, lastObjection: "2026-11-20", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 7, fileName: "260831.png", violationNo: "V-9423464", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 19/11/2026", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-08-31", licenseNo: "460216530623", repetition: 1, lastObjection: "2026-11-19", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 8, fileName: "260819.png", violationNo: "V-9293421", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 22/10/2026", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-08-19", licenseNo: "480225292676", repetition: 1, lastObjection: "2026-10-22", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 9, fileName: "260514.png", violationNo: "V-7965879", objectionInfo: "", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2026-05-14", licenseNo: "440310717330", repetition: 3, lastObjection: "2026-07-13", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 10, fileName: "260406-1.png", violationNo: "V-7402474", objectionInfo: "", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-04-06", licenseNo: "1051534905", repetition: 4, lastObjection: "2026-06-06", status: "معتمدة - مقبولة", amount: 26000 },
-            { id: 11, fileName: "260406-2.png", violationNo: "V-7402473", objectionInfo: "", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-04-06", licenseNo: "1051534905", repetition: 4, lastObjection: "2026-06-06", status: "معتمدة - مقبولة", amount: 15000 },
-            { id: 12, fileName: "260329-1.png", violationNo: "V-7315920", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1447267 وحالته منتهي", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-03-29", licenseNo: "1051534905", repetition: 3, lastObjection: "2026-05-28", status: "ملغاة – تم قبول الاعتراض", amount: 2000 },
-            { id: 13, fileName: "260329-2.png", violationNo: "V-7315919", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1461016 وحالته منتهي", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-03-29", licenseNo: "1051534905", repetition: 3, lastObjection: "2026-05-28", status: "ملغاة – تم قبول الاعتراض", amount: 15000 },
-            { id: 14, fileName: "260322.png", violationNo: "V-7267174", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1448068 وحالته منتهي", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-03-22", licenseNo: "460116377980", repetition: 1, lastObjection: "2026-05-24", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
-            { id: 15, fileName: "260215-1.png", violationNo: "V-6981085", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1448821 وحالته منتهي", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-15", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-05-08", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
-            { id: 16, fileName: "260215-2.png", violationNo: "V-6981062", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1402068 وحالته منتهي", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-15", licenseNo: "470120196978", repetition: 1, lastObjection: "2026-05-02", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
-            { id: 17, fileName: "260202-247.png", violationNo: "V-6838247", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1401076 وحالته منتهي", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-02", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-04-03", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
-            { id: 18, fileName: "260202-248.png", violationNo: "V-6838248", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 3/04/2026", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-02-02", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-04-03", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 19, fileName: "260202-246.png", violationNo: "V-6838246", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 3/04/2026", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-02-02", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-04-03", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 20, fileName: "260122-972.png", violationNo: "V-6429972", objectionInfo: "", description: "إلقاء مخلفات البناء أو الترميم في أراضي الغير أو الأماكن العامة", dateIssued: "2026-01-22", licenseNo: "451015399937", repetition: 1, lastObjection: "2026-03-30", status: "معتمدة - مقبولة", amount: 10000 },
-            { id: 21, fileName: "260127-890.png", violationNo: "V-6490890", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 29/03/2026", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-01-27", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-03-29", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 22, fileName: "260127-892.png", violationNo: "V-6490892", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 29/03/2026", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-01-27", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-03-29", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 23, fileName: "251112-701.png", violationNo: "V-5490701", objectionInfo: "", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-11-12", licenseNo: "451015399937", repetition: 1, lastObjection: "2026-02-20", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 24, fileName: "251102-306.png", violationNo: "V-5436306", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 27/01/2026", description: "عدم نظافة موقع العمل أثناء العمل وبعد الانتهاء منه.", dateIssued: "2025-11-02", licenseNo: "440310717330", repetition: 1, lastObjection: "2026-01-27", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 25, fileName: "251102-532.png", violationNo: "V-5367532", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1263289 وحالته منتهي", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2025-11-02", licenseNo: "440310717330", repetition: 2, lastObjection: "2026-01-27", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 26, fileName: "251017-430.png", violationNo: "V-5211430", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 1/01/2026", description: "وجود مظلات أو هناجر خارج حدود البناء", dateIssued: "2025-10-17", licenseNo: "470120084933", repetition: 1, lastObjection: "2026-01-01", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 27, fileName: "250916-127.png", violationNo: "V-4912127", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 27/11/2025", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2025-09-16", licenseNo: "440310717330", repetition: 1, lastObjection: "2025-11-27", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 28, fileName: "250909-171.png", violationNo: "V-4848171", objectionInfo: "", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-09-09", licenseNo: "440310717330", repetition: 1, lastObjection: "2025-11-23", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 29, fileName: "250814-795.png", violationNo: "V-4562795", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1144314 وحالته منتهي", description: "وجود أطباق الأقمار الصناعية على واجهات المباني أو الشرفات (الشوارع التجارية)", dateIssued: "2025-08-14", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-10-18", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 30, fileName: "250729-489.png", violationNo: "V-4432489", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1119416 وحالته منتهي", description: "إلقاء مخلفات البناء أو الترميم في أراضي الغير أو الأماكن العامة", dateIssued: "2025-07-29", licenseNo: "460116377930", repetition: 1, lastObjection: "2025-09-28", status: "ملغاة – تم قبول الاعتراض", amount: 10000 },
-            { id: 31, fileName: "250422-328.png", violationNo: "V-3740328", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1015638 وحالته منتهي", description: "إذا تجاوز المرخص له بالبناء حدود الترخيص تجاوزاً غير متوافق مع المسموح به في أنظمة البناء غير ما ذكر أعلاه", dateIssued: "2025-04-22", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-06-22", status: "معتمدة - مقبولة", amount: 500 },
-            { id: 32, fileName: "250422-329.png", violationNo: "V-3740329", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1018314 وحالته منتهي", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-04-22", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-06-22", status: "ملغاة – تم قبول الاعتراض", amount: 6300 },
-            { id: 33, fileName: "250318-425.png", violationNo: "V-3525425", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-993015 وحالته منتهي", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-18", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-05-23", status: "ملغاة – تم قبول الاعتراض", amount: 7500 },
-            { id: 34, fileName: "250318-380.png", violationNo: "V-3525380", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-993014 وحالته منتهي", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-18", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-05-22", status: "ملغاة – تم قبول الاعتراض", amount: 2400 },
-            { id: 35, fileName: "250316-532.png", violationNo: "V-3511532", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-993013 وحالته منتهي", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-16", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-05-22", status: "ملغاة – تم قبول الاعتراض", amount: 1200 },
-            { id: 36, fileName: "240730-722.png", violationNo: "V-2260722", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 17/10/2024", description: "عدم إصدار شهادة إمتثال المباني (للمباني على الشوارع التجارية)", dateIssued: "2024-07-30", licenseNo: "1051534905", repetition: 1, lastObjection: "2024-10-17", status: "معتمدة - مقبولة", amount: 0 }
+            { id: 1, fileName: "261124-1.png", violationNo: "V-10523084", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-24", lastObjection: "2027-01-30", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 2, fileName: "261028-1.png", violationNo: "V-10545879", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-10-28", lastObjection: "2027-01-25", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 3, fileName: "261028-2.png", violationNo: "V-10545987", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-10-28", lastObjection: "2027-01-25", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 4, fileName: "261110-1.png", violationNo: "V-10320432", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-10", lastObjection: "2027-01-24", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 5, fileName: "261110-2.png", violationNo: "V-10320335", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-10", lastObjection: "2027-01-23", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 6, fileName: "260914.png", violationNo: "V-9547779", description: "وجود مظلات أو هناجر خارج حدود البناء", dateIssued: "2026-09-14", lastObjection: "2026-11-20", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 7, fileName: "260831.png", violationNo: "V-9423464", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-08-31", lastObjection: "2026-11-19", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 8, fileName: "260819.png", violationNo: "V-9293421", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-08-19", lastObjection: "2026-10-22", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 9, fileName: "260514.png", violationNo: "V-7965879", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2026-05-14", lastObjection: "2026-07-13", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 10, fileName: "260406-1.png", violationNo: "V-7402474", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-04-06", lastObjection: "2026-06-06", status: "معتمدة - مقبولة", amount: 26000 },
+            { id: 11, fileName: "260406-2.png", violationNo: "V-7402473", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-04-06", lastObjection: "2026-06-06", status: "معتمدة - مقبولة", amount: 15000 },
+            { id: 12, fileName: "260329-1.png", violationNo: "V-7315920", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-03-29", lastObjection: "2026-05-28", status: "ملغاة – تم قبول الاعتراض", amount: 2000 },
+            { id: 13, fileName: "260329-2.png", violationNo: "V-7315919", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-03-29", lastObjection: "2026-05-28", status: "ملغاة – تم قبول الاعتراض", amount: 15000 },
+            { id: 14, fileName: "260322.png", violationNo: "V-7267174", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-03-22", lastObjection: "2026-05-24", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
+            { id: 15, fileName: "260215-1.png", violationNo: "V-6981085", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-15", lastObjection: "2026-05-08", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
+            { id: 16, fileName: "260215-2.png", violationNo: "V-6981062", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-15", lastObjection: "2026-05-02", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
+            { id: 17, fileName: "260202-247.png", violationNo: "V-6838247", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-02", lastObjection: "2026-04-03", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
+            { id: 18, fileName: "260202-248.png", violationNo: "V-6838248", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-02-02", lastObjection: "2026-04-03", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 19, fileName: "260202-246.png", violationNo: "V-6838246", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-02-02", lastObjection: "2026-04-03", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 20, fileName: "260122-972.png", violationNo: "V-6429972", description: "إلقاء مخلفات البناء أو الترميم في أراضي الغير أو الأماكن العامة", dateIssued: "2026-01-22", lastObjection: "2026-03-30", status: "معتمدة - مقبولة", amount: 10000 },
+            { id: 21, fileName: "260127-890.png", violationNo: "V-6490890", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-01-27", lastObjection: "2026-03-29", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 22, fileName: "260127-892.png", violationNo: "V-6490892", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-01-27", lastObjection: "2026-03-29", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 23, fileName: "251112-701.png", violationNo: "V-5490701", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-11-12", lastObjection: "2026-02-20", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 24, fileName: "251102-306.png", violationNo: "V-5436306", description: "عدم نظافة موقع العمل أثناء العمل وبعد الانتهاء منه.", dateIssued: "2025-11-02", lastObjection: "2026-01-27", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 25, fileName: "251102-532.png", violationNo: "V-5367532", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2025-11-02", lastObjection: "2026-01-27", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 26, fileName: "251017-430.png", violationNo: "V-5211430", description: "وجود مظلات أو هناجر خارج حدود البناء", dateIssued: "2025-10-17", lastObjection: "2026-01-01", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 27, fileName: "250916-127.png", violationNo: "V-4912127", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2025-09-16", lastObjection: "2025-11-27", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 28, fileName: "250909-171.png", violationNo: "V-4848171", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-09-09", lastObjection: "2025-11-23", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 29, fileName: "250814-795.png", violationNo: "V-4562795", description: "وجود أطباق الأقمار الصناعية على واجهات المباني أو الشرفات (الشوارع التجارية)", dateIssued: "2025-08-14", lastObjection: "2025-10-18", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 30, fileName: "250729-489.png", violationNo: "V-4432489", description: "إلقاء مخلفات البناء أو الترميم في أراضي الغير أو الأماكن العامة", dateIssued: "2025-07-29", lastObjection: "2025-09-28", status: "ملغاة – تم قبول الاعتراض", amount: 10000 },
+            { id: 31, fileName: "250422-328.png", violationNo: "V-3740328", description: "إذا تجاوز المرخص له بالبناء حدود الترخيص تجاوزاً غير متوافق مع المسموح به في أنظمة البناء غير ما ذكر أعلاه", dateIssued: "2025-04-22", lastObjection: "2025-06-22", status: "معتمدة - مقبولة", amount: 500 },
+            { id: 32, fileName: "250422-329.png", violationNo: "V-3740329", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-04-22", lastObjection: "2025-06-22", status: "ملغاة – تم قبول الاعتراض", amount: 6300 },
+            { id: 33, fileName: "250318-425.png", violationNo: "V-3525425", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-18", lastObjection: "2025-05-23", status: "ملغاة – تم قبول الاعتراض", amount: 7500 },
+            { id: 34, fileName: "250318-380.png", violationNo: "V-3525380", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-18", lastObjection: "2025-05-22", status: "ملغاة – تم قبول الاعتراض", amount: 2400 },
+            { id: 35, fileName: "250316-532.png", violationNo: "V-3511532", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-16", lastObjection: "2025-05-22", status: "ملغاة – تم قبول الاعتراض", amount: 1200 },
+            { id: 36, fileName: "240730-722.png", violationNo: "V-2260722", description: "عدم إصدار شهادة إمتثال المباني (للمباني على الشوارع التجارية)", dateIssued: "2024-07-30", lastObjection: "2024-10-17", status: "معتمدة - مقبولة", amount: 0 }
         ];
 
         function calculateRemainingDays(dateString) {
@@ -410,11 +398,8 @@
             return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         }
 
-        function getRemainingText(dateString, status, objectionInfo) {
+        function getRemainingText(dateString, status) {
             if (status === "ملغاة – تم قبول الاعتراض") return { text: "✅ تم قبول الاعتراض - ملغاة", class: "success" };
-            if (objectionInfo && (objectionInfo.includes("لا يمكنكم الاعتراض") || objectionInfo.includes("انتهت المدة"))) {
-                return { text: "⏰ لا يمكن الاعتراض / انتهت المدة", class: "expired" };
-            }
             const days = calculateRemainingDays(dateString);
             if (days < 0) return { text: "⏰ التاريخ مضى", class: "expired" };
             if (days === 0) return { text: "⏳ اليوم آخر يوم!", class: "urgent" };
@@ -484,7 +469,7 @@
                 modalBody.innerHTML = '<div class="no-results">لا توجد مخالفات في هذه الحالة</div>';
             } else {
                 const cardsHtml = filtered.map(v => {
-                    const remaining = getRemainingText(v.lastObjection, v.status, v.objectionInfo);
+                    const remaining = getRemainingText(v.lastObjection, v.status);
                     return `
                         <div class="filtered-card">
                             <div class="row">
@@ -492,15 +477,7 @@
                                 <span class="filtered-date">${v.violationNo}</span>
                             </div>
                             <div class="filtered-desc">${v.description}</div>
-                            <div class="row" style="font-size:0.75rem; color:#b89a7a; direction:ltr;">
-                                <span>رصد: ${formatDate(v.dateIssued)}</span>
-                                <span>|</span>
-                                <span>آخر اعتراض: ${formatDate(v.lastObjection)}</span>
-                            </div>
-                            <div class="row" style="font-size:0.7rem; color:#b89a7a;">
-                                <span>الترخيص: ${v.licenseNo}</span>
-                                <span>التكرار: ${v.repetition}</span>
-                            </div>
+                            <div class="filtered-dates">رصد: ${formatDate(v.dateIssued)} | آخر اعتراض: ${formatDate(v.lastObjection)}</div>
                             <div class="row">
                                 <span style="background:#050302; padding:0.1rem 0.5rem; border-radius:12px; color:${getStatusColor(v.status)}; font-size:0.7rem; font-weight:600;">${getStatusEmoji(v.status)} ${v.status}</span>
                                 <span style="font-size:0.65rem; color:#b89a7a;">${remaining.text}</span>
@@ -553,7 +530,7 @@
             sorted.forEach(v => {
                 const card = document.createElement('div');
                 card.className = `transfer-card ${getStatusCardClass(v.status)}`;
-                const remaining = getRemainingText(v.lastObjection, v.status, v.objectionInfo);
+                const remaining = getRemainingText(v.lastObjection, v.status);
                 const statusColor = getStatusColor(v.status);
                 const statusEmoji = getStatusEmoji(v.status);
 
@@ -567,25 +544,18 @@
 
                 const descDiv = document.createElement('div'); descDiv.className = 'desc-value'; descDiv.textContent = v.description;
 
-                // سطر التواريخ: رصد | آخر اعتراض (بدون إيموجي، صيغة yyyy-mm-dd)
+                // سطر التواريخ: رصد | آخر اعتراض
                 const datesRow = document.createElement('div'); datesRow.className = 'dates-row';
                 datesRow.innerHTML = `<span class="date-item">رصد: ${formatDate(v.dateIssued)}</span><span class="date-sep">|</span><span class="date-item">آخر اعتراض: ${formatDate(v.lastObjection)}</span>`;
-
-                const metaRow = document.createElement('div'); metaRow.className = 'meta-row';
-                metaRow.innerHTML = `<span class="meta-item">🏷️ ترخيص: ${v.licenseNo}</span><span class="meta-item">🔁 تكرار: ${v.repetition}</span>`;
-
-                const objectionNote = document.createElement('div'); objectionNote.className = 'objection-note';
-                objectionNote.textContent = v.objectionInfo || 'لا توجد ملاحظات اعتراض';
 
                 const bottomRow = document.createElement('div'); bottomRow.className = 'bottom-row';
                 const statusSpan = document.createElement('span'); statusSpan.className = 'status-value';
                 statusSpan.innerHTML = `${statusEmoji} ${v.status}`;
                 statusSpan.style.color = statusColor; statusSpan.style.fontWeight = '700'; statusSpan.style.cursor = 'pointer';
                 statusSpan.addEventListener('click', e => { e.stopPropagation(); showFilteredByStatus(v.status); });
-                const remainingSpan = document.createElement('span'); remainingSpan.className = `remaining-time ${remaining.class}`; remainingSpan.textContent = remaining.text;
-                bottomRow.appendChild(statusSpan); bottomRow.appendChild(remainingSpan);
+                bottomRow.appendChild(statusSpan);
 
-                card.appendChild(cardHeader); card.appendChild(descDiv); card.appendChild(datesRow); card.appendChild(metaRow); card.appendChild(objectionNote); card.appendChild(bottomRow);
+                card.appendChild(cardHeader); card.appendChild(descDiv); card.appendChild(datesRow); card.appendChild(bottomRow);
 
                 // الصورة المصغرة (fileName مستخدم هنا فقط)
                 if (v.fileName) {
@@ -599,6 +569,12 @@
                     const noImg = document.createElement('div'); noImg.className = 'no-image-container'; noImg.textContent = '🖼️ لا توجد صورة للمخالفة';
                     card.appendChild(noImg);
                 }
+
+                // نقل "باقي كم يوم" تحت الصورة المصغرة
+                const remainingSpan = document.createElement('span');
+                remainingSpan.className = `remaining-time ${remaining.class}`;
+                remainingSpan.textContent = remaining.text;
+                card.appendChild(remainingSpan);
 
                 grid.appendChild(card);
             });
