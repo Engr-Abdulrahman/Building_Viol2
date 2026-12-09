@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>متابعة مخالفات الأمانة</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script data-goatcounter="https://eng-abdulrahman.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        .welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(145deg, #0a0604 0%, #050302 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 3000; animation: fadeInOut 2.5s ease-in-out forwards;
+            pointer-events: none;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; visibility: visible; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        .logo-wrapper {
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; transform: translateY(15px);
+            animation: textFadeSlide 0.4s ease-out 0.1s forwards, textFadeOut 0.3s ease-in 2.2s forwards;
+        }
+        @keyframes textFadeSlide { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes textFadeOut { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-5px); } }
+        .welcome-logo { width: 280px; height: auto; }
+        @media (max-width: 768px) { .welcome-logo { width: 200px; } }
+        @media (min-width: 1200px) { .welcome-logo { width: 350px; } }
+
+        body {
+            background: #050302;
+            font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+            font-weight: 500; padding: 1rem; color: #e8dcd0;
+            font-variant-numeric: lining-nums; font-feature-settings: "ss02";
+        }
+        .app-container { max-width: 1600px; margin: 0 auto; }
+        .main-content { opacity: 0; animation: contentFadeIn 0.5s ease-out 0.3s forwards; }
+        @keyframes contentFadeIn { to { opacity: 1; } }
+
+        .main-header { text-align: center; margin-bottom: 1.5rem; border-bottom: 2px solid #3d2a1a; padding-bottom: 0.8rem; }
+        .main-header h1 {
+            font-size: 1.8rem; font-weight: 700; font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: linear-gradient(135deg, #c4956a, #6d4a2a);
+            background-clip: text; -webkit-background-clip: text; color: transparent; letter-spacing: -0.3px;
+        }
+        .main-header p { color: #a07a5a; font-size: 1rem; margin-top: 0.3rem; font-weight: 500; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+
+        .stats-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem;
+            margin-bottom: 1.8rem; border-bottom: 2px solid #3d2a1a; padding-bottom: 1.2rem;
+        }
+        .stat-card {
+            border-radius: 10px; padding: 0.8rem 0.5rem; text-align: center;
+            transition: 0.2s ease; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            font-family: 'IBM Plex Sans Arabic', sans-serif; border: 1px solid;
+        }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-label {
+            font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px;
+            color: #c9b09d; margin-bottom: 0.3rem; display: block; font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+        .stat-number { font-size: 2.2rem; font-weight: 800; line-height: 1.2; direction: ltr; display: block; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+        .stat-sub { font-size: 0.7rem; font-weight: 500; color: #b8957a; display: block; margin-top: 0.2rem; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+
+        .stat-card.pending { background: #1a0f08; border-color: #8a6040; }
+        .stat-card.pending .stat-number { color: #d4873a; }
+        .stat-card.pending:hover { border-color: #c4956a; background: #2a1a0a; }
+
+        .stat-card.objected { background: #0a1a12; border-color: #3a5a4a; }
+        .stat-card.objected .stat-number { color: #4a8a6a; }
+        .stat-card.objected:hover { border-color: #6aaa8a; background: #0f2a1a; }
+
+        .stat-card.confirmed { background: #111111; border-color: #4a4a4a; }
+        .stat-card.confirmed .stat-number { color: #8a8a8a; }
+        .stat-card.confirmed:hover { border-color: #6a6a6a; background: #1a1a1a; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 3, 2, 0.95); backdrop-filter: blur(5px);
+            z-index: 1000; display: flex; align-items: center; justify-content: center;
+            visibility: hidden; opacity: 0; transition: all 0.3s ease;
+        }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-container {
+            background: #0f0805; border-radius: 16px; width: 90%; max-width: 800px;
+            max-height: 85vh; overflow: hidden; display: flex; flex-direction: column;
+            border: 1px solid #6d4a2a; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.8);
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+        .modal-header {
+            background: #1a0f08; padding: 1rem 1.2rem; display: flex;
+            justify-content: space-between; align-items: center; border-bottom: 1px solid #6d4a2a;
+        }
+        .modal-header h3 { color: #c4956a; font-size: 1.2rem; font-weight: 700; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+        .close-modal {
+            background: none; border: none; color: #b89a7a; font-size: 1.8rem;
+            cursor: pointer; font-weight: 700; transition: 0.2s; line-height: 1; padding: 0 0.5rem;
+        }
+        .close-modal:hover { color: #da6a3a; transform: scale(1.1); }
+        .modal-body { padding: 1.2rem; overflow-y: auto; max-height: 65vh; }
+
+        .image-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 3, 2, 0.98); backdrop-filter: blur(8px);
+            z-index: 2000; display: flex; align-items: center; justify-content: center;
+            visibility: hidden; opacity: 0; transition: all 0.3s ease;
+        }
+        .image-modal-overlay.active { visibility: visible; opacity: 1; }
+        .image-modal-container {
+            background: #0f0805; border-radius: 16px; width: 95%; max-width: 1200px;
+            height: 90vh; display: flex; flex-direction: column;
+            border: 1px solid #6d4a2a; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.8);
+        }
+        .image-modal-header {
+            background: #1a0f08; padding: 0.8rem 1.2rem; display: flex;
+            justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #6d4a2a; border-radius: 16px 16px 0 0;
+        }
+        .image-modal-header h3 {
+            color: #c4956a; font-size: 1rem; font-weight: 700;
+            font-family: 'IBM Plex Sans Arabic', sans-serif; flex: 1; text-align: center;
+        }
+        .close-image-modal {
+            background: none; border: none; color: #b89a7a; font-size: 1.8rem;
+            cursor: pointer; font-weight: 700; transition: 0.2s; line-height: 1; padding: 0 0.5rem;
+        }
+        .close-image-modal:hover { color: #da6a3a; transform: scale(1.1); }
+        .image-iframe-container { flex: 1; padding: 0.5rem; background: #050302; display: flex; align-items: center; justify-content: center; }
+        .image-iframe-container img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+
+        .category-summary {
+            background: linear-gradient(135deg, #1a0f08, #0f0805); border-radius: 12px;
+            padding: 1rem; margin-bottom: 1.2rem; text-align: center; border: 1px solid #6d4a2a;
+        }
+        .category-summary .summary-label { font-size: 0.8rem; font-weight: 500; color: #b89a7a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; }
+        .category-summary .summary-amount { font-size: 1.8rem; font-weight: 800; color: #c47a2a; direction: ltr; }
+        .category-summary .summary-count { font-size: 0.8rem; color: #a07a5a; margin-top: 0.25rem; }
+
+        .filtered-cards-grid { display: grid; grid-template-columns: 1fr; gap: 0.8rem; max-height: 400px; overflow-y: auto; padding-left: 0.2rem; }
+        .filtered-card {
+            background: #0f0805; border-radius: 8px; padding: 0.7rem 0.9rem;
+            border: 1px solid #3d2a1a; display: flex; flex-direction: column; gap: 0.45rem;
+        }
+        .filtered-card .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+        .filtered-amount { font-size: 1.2rem; font-weight: 600; color: #d4873a; direction: ltr; }
+        .filtered-date { background: #050302; padding: 0.15rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-family: monospace; color: #b89a7a; }
+        .filtered-desc { font-size: 0.85rem; color: #e8dcd0; text-align: center; }
+        .no-results { text-align: center; padding: 2rem; color: #b89a7a; }
+
+        .cards-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+
+        @media (min-width: 640px) {
+            .cards-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+            body { padding: 1.5rem; }
+            .stat-number { font-size: 2.8rem; }
+            .main-header h1 { font-size: 2rem; }
+            .filtered-cards-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+            .stats-grid { gap: 1rem; }
+        }
+        @media (min-width: 1024px) { .cards-grid { gap: 1rem; } }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+            .stat-card { padding: 0.6rem 0.3rem; }
+            .stat-number { font-size: 1.6rem; }
+            .stat-label { font-size: 0.6rem; }
+            .stat-sub { font-size: 0.6rem; }
+        }
+        @media (max-width: 400px) { .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.4rem; } }
+
+        .transfer-card {
+            border-radius: 8px; padding: 0.7rem 0.9rem; transition: all 0.2s ease;
+            border: 1px solid #3d2a1a; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            display: flex; flex-direction: column; gap: 0.45rem; font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+        .transfer-card:hover { transform: translateY(-2px); }
+
+        .transfer-card.status-pending { background: #1a0f08; border-color: #8a6040; }
+        .transfer-card.status-pending:hover { border-color: #c4956a; background: #2a1a0a; }
+        .transfer-card.status-objected { background: #0a1a12; border-color: #3a5a4a; }
+        .transfer-card.status-objected:hover { border-color: #6aaa8a; background: #0f2a1a; }
+        .transfer-card.status-confirmed { background: #111111; border-color: #4a4a4a; }
+        .transfer-card.status-confirmed:hover { border-color: #6a6a6a; background: #1a1a1a; }
+
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem; }
+        .serial-number {
+            font-size: 0.9rem; font-weight: 700; background: rgba(0, 0, 0, 0.4);
+            padding: 0.15rem 0.6rem; border-radius: 4px; color: #c4956a;
+            direction: ltr; font-family: 'IBM Plex Sans Arabic', monospace;
+            border: 1px solid rgba(109, 74, 42, 0.3); white-space: nowrap;
+        }
+        .amount-top { text-align: center; direction: ltr; flex: 1; }
+        .amount-value-large {
+            font-size: 1.5rem; font-weight: 600; color: #d4873a; line-height: 1.2;
+            letter-spacing: -0.2px; direction: ltr; display: inline-block; font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+        .desc-value {
+            font-size: 0.9rem; font-weight: 500; color: #e8dcd0; line-height: 1.35;
+            word-break: break-word; padding: 0.2rem 0; border-right: 2px solid rgba(109, 74, 42, 0.4);
+            padding-right: 0.5rem; text-align: center; font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+        .meta-row {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.4rem; font-size: 0.75rem; color: #b89a7a;
+        }
+        .meta-item { background: rgba(0,0,0,0.3); padding: 0.1rem 0.5rem; border-radius: 6px; direction: ltr; }
+
+        /* سطر التاريخين */
+        .dates-row {
+            display: flex; justify-content: center; align-items: center;
+            flex-wrap: wrap; gap: 0.3rem; font-size: 0.8rem; font-weight: 600;
+            color: #c9b09d; background: rgba(0,0,0,0.25); padding: 0.3rem 0.5rem;
+            border-radius: 6px; direction: ltr; text-align: center;
+        }
+        .dates-row .date-item { display: inline-block; white-space: nowrap; }
+        .dates-row .date-sep { color: #6d4a2a; }
+
+        .bottom-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.1rem; }
+        .date-value {
+            font-family: 'IBM Plex Sans Arabic', monospace; font-size: 0.9rem; font-weight: 600;
+            background: rgba(0, 0, 0, 0.3); padding: 0.15rem 0.6rem; border-radius: 6px;
+            direction: ltr; color: #b89a7a; display: inline-block;
+        }
+        .remaining-time {
+            font-family: 'IBM Plex Sans Arabic', monospace; font-size: 0.9rem; font-weight: 700;
+            background: rgba(0, 0, 0, 0.3); padding: 0.15rem 0.6rem; border-radius: 6px;
+            direction: ltr; display: inline-block; color: #d4873a; border: 1px solid rgba(61, 42, 26, 0.3);
+        }
+        .remaining-time.success { color: #5aaa7a; border-color: #3a5a4a; }
+        .remaining-time.urgent { color: #da4a3a; border-color: #5a2a1a; }
+        .remaining-time.expired { color: #7a7a7a; border-color: #4a4a4a; }
+
+        .status-value {
+            font-family: 'IBM Plex Sans Arabic', monospace; font-size: 0.9rem; font-weight: 700;
+            background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            padding: 0.2rem 0.8rem; border-radius: 20px; display: inline-flex; align-items: center;
+            gap: 5px; direction: rtl; cursor: pointer; transition: all 0.25s ease;
+            border: 1px solid rgba(109, 74, 42, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); letter-spacing: 0.3px;
+        }
+        .status-value:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(109, 74, 42, 0.2); }
+        .status-value:active { transform: scale(0.98); }
+
+        .thumbnail-container {
+            width: 100%; margin-top: 0.25rem; border-radius: 8px; overflow: hidden;
+            cursor: pointer; border: 1px solid rgba(109, 74, 42, 0.3);
+            transition: all 0.2s ease; background: rgba(0, 0, 0, 0.2); position: relative;
+        }
+        .thumbnail-container:hover { border-color: #8a6040; transform: scale(1.01); }
+        .thumbnail-container img { width: 100%; height: 120px; object-fit: cover; display: block; transition: all 0.3s ease; }
+        .thumbnail-container:hover img { filter: brightness(1.1); }
+        .thumbnail-container .overlay-icon {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.6); color: #fff; padding: 0.4rem 0.8rem;
+            border-radius: 20px; font-size: 0.7rem; font-weight: 600; opacity: 0;
+            transition: all 0.3s ease; pointer-events: none; font-family: 'IBM Plex Sans Arabic', sans-serif;
+            backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .thumbnail-container:hover .overlay-icon { opacity: 1; }
+
+        .no-image-container {
+            width: 100%; margin-top: 0.25rem; border-radius: 8px; padding: 0.8rem;
+            text-align: center; background: rgba(0, 0, 0, 0.2);
+            border: 1px dashed rgba(109, 74, 42, 0.3); color: #5a4a3a;
+            font-size: 0.75rem; font-weight: 500; font-family: 'IBM Plex Sans Arabic', sans-serif;
+            cursor: default; opacity: 0.7;
+        }
+        .objection-note {
+            font-size: 0.72rem; color: #c9b09d; background: rgba(0,0,0,0.25);
+            border-radius: 6px; padding: 0.35rem 0.5rem; line-height: 1.35; text-align: center;
+        }
+        .footer-company {
+            margin-top: 2rem; text-align: center; font-size: 0.85rem; background: #0f0805;
+            padding: 0.8rem; border-radius: 10px; color: #a07a5a;
+            border-top: 1px solid #3d2a1a; font-weight: 600; font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 0.8rem; }
+            .amount-value-large { font-size: 1.6rem; }
+            .desc-value { font-size: 1rem; }
+            .serial-number { font-size: 0.9rem; padding: 0.2rem 0.65rem; }
+            .date-value, .status-value, .remaining-time { font-size: 0.9rem; padding: 0.15rem 0.5rem; }
+            .thumbnail-container img { height: 80px; }
+            .modal-header h3 { font-size: 1rem; }
+            .category-summary .summary-amount { font-size: 1.4rem; }
+            .image-modal-container { width: 98%; height: 95vh; }
+            .dates-row { font-size: 0.72rem; }
+        }
+        @media (max-width: 380px) {
+            .amount-value-large { font-size: 1.4rem; }
+            .desc-value { font-size: 0.95rem; }
+            .thumbnail-container img { height: 60px; }
+            .dates-row { font-size: 0.68rem; }
+        }
+        .filtered-cards-grid::-webkit-scrollbar { width: 4px; }
+        .filtered-cards-grid::-webkit-scrollbar-track { background: #050302; border-radius: 4px; }
+        .filtered-cards-grid::-webkit-scrollbar-thumb { background: #6d4a2a; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="logo-wrapper">
+            <svg class="welcome-logo" viewBox="60 60 250 300" xmlns="http://www.w3.org/2000/svg">
+                <path d="M70 260 L118 230 L118 340 L70 340 Z" fill="#E8F5F2" />
+                <path d="M132 90 L170 66 L208 90 L208 130 L182 114 L182 340 L154 340 L154 204 L132 218 Z" fill="#E8F5F2" />
+                <path d="M214 160 L262 190 L262 246 L236 228 L236 340 L214 340 Z" fill="#E8F5F2" />
+                <path d="M274 248 L292 266 L292 340 L274 340 Z" fill="#E8F5F2" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="app-container">
+            <div class="main-header">
+                <h1>متابعة مخالفات الأمانة</h1>
+                <p>سجل المخالفات البلدية</p>
+            </div>
+
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <div class="cards-grid" id="violationsGrid"></div>
+
+            <div class="footer-company">
+                شركة سكني للمقاولات
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="statusModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modalTitle">تصفية حسب الحالة</h3>
+                <button class="close-modal" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="image-modal-overlay" id="imageModal">
+        <div class="image-modal-container">
+            <div class="image-modal-header">
+                <h3 id="imageModalTitle">🖼️ عرض صورة المخالفة</h3>
+                <button class="close-image-modal" id="closeImageModalBtn">&times;</button>
+            </div>
+            <div class="image-iframe-container">
+                <img id="violationImage" src="" alt="صورة المخالفة">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'https://engr-abdulrahman.github.io/Building_Viol/';
+
+        setTimeout(() => {
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            if (welcomeScreen && welcomeScreen.parentNode) welcomeScreen.remove();
+            init();
+        }, 2600);
+
+        // البيانات (fileName يبقى هنا لاستخدامه في الصورة لكن لا يظهر في البطاقة)
+        const violations = [
+            { id: 1, fileName: "261124.png", violationNo: "V-10523084", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 30/01/2027", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-24", licenseNo: "460116377930", repetition: 1, lastObjection: "2027-01-30", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 2, fileName: "261028-1.png", violationNo: "V-10545879", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 25/01/2027", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-10-28", licenseNo: "470120196978", repetition: 1, lastObjection: "2027-01-25", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 3, fileName: "261028-2.png", violationNo: "V-10545987", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 25/01/2027", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-10-28", licenseNo: "470822647413", repetition: 1, lastObjection: "2027-01-25", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 4, fileName: "261110-1.png", violationNo: "V-10320432", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 24/01/2027", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-10", licenseNo: "460216530623", repetition: 2, lastObjection: "2027-01-24", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 5, fileName: "261110-2.png", violationNo: "V-10320335", objectionInfo: "يمكن الاعتراض على المخالفة قبل تاريخ 23/01/2027", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-11-10", licenseNo: "470320762698", repetition: 1, lastObjection: "2027-01-23", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 6, fileName: "260914.png", violationNo: "V-9547779", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1715971 وحالته منتهي", description: "وجود مظلات أو هناجر خارج حدود البناء", dateIssued: "2026-09-14", licenseNo: "470120086473", repetition: 1, lastObjection: "2026-11-20", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 7, fileName: "260831.png", violationNo: "V-9423464", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 19/11/2026", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-08-31", licenseNo: "460216530623", repetition: 1, lastObjection: "2026-11-19", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 8, fileName: "260819.png", violationNo: "V-9293421", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 22/10/2026", description: "استخدام الأرض الفضاء بما يخالف الأنظمة والتعليمات البلدية و/ أو عدم المحافظة على نظافتها", dateIssued: "2026-08-19", licenseNo: "480225292676", repetition: 1, lastObjection: "2026-10-22", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 9, fileName: "260514.png", violationNo: "V-7965879", objectionInfo: "", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2026-05-14", licenseNo: "440310717330", repetition: 3, lastObjection: "2026-07-13", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 10, fileName: "260406.png", violationNo: "V-7402474", objectionInfo: "", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-04-06", licenseNo: "1051534905", repetition: 4, lastObjection: "2026-06-06", status: "معتمدة - مقبولة", amount: 26000 },
+            { id: 11, fileName: "260406-2.png", violationNo: "V-7402473", objectionInfo: "", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-04-06", licenseNo: "1051534905", repetition: 4, lastObjection: "2026-06-06", status: "معتمدة - مقبولة", amount: 15000 },
+            { id: 12, fileName: "260329.png", violationNo: "V-7315920", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1447267 وحالته منتهي", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-03-29", licenseNo: "1051534905", repetition: 3, lastObjection: "2026-05-28", status: "ملغاة – تم قبول الاعتراض", amount: 2000 },
+            { id: 13, fileName: "260329-2.png", violationNo: "V-7315919", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1461016 وحالته منتهي", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-03-29", licenseNo: "1051534905", repetition: 3, lastObjection: "2026-05-28", status: "ملغاة – تم قبول الاعتراض", amount: 15000 },
+            { id: 14, fileName: "260322.png", violationNo: "V-7267174", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1448068 وحالته منتهي", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-03-22", licenseNo: "460116377980", repetition: 1, lastObjection: "2026-05-24", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
+            { id: 15, fileName: "260215.png", violationNo: "V-6981085", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1448821 وحالته منتهي", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-15", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-05-08", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
+            { id: 16, fileName: "260215-2.png", violationNo: "V-6981062", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1402068 وحالته منتهي", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-15", licenseNo: "470120196978", repetition: 1, lastObjection: "2026-05-02", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
+            { id: 17, fileName: "0202-247.png", violationNo: "V-6838247", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1401076 وحالته منتهي", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-02", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-04-03", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
+            { id: 18, fileName: "0202-248.png", violationNo: "V-6838248", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 3/04/2026", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-02-02", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-04-03", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 19, fileName: "0202-246.png", violationNo: "V-6838246", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 3/04/2026", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-02-02", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-04-03", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 20, fileName: "0122-972.png", violationNo: "V-6429972", objectionInfo: "", description: "إلقاء مخلفات البناء أو الترميم في أراضي الغير أو الأماكن العامة", dateIssued: "2026-01-22", licenseNo: "451015399937", repetition: 1, lastObjection: "2026-03-30", status: "معتمدة - مقبولة", amount: 10000 },
+            { id: 21, fileName: "0127-890.png", violationNo: "V-6490890", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 29/03/2026", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2026-01-27", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-03-29", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 22, fileName: "0127-892.png", violationNo: "V-6490892", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 29/03/2026", description: "إذا أقيم المبنى خلافاً للمخططات المرخص بها بزيادة نسبة البناء أو عدد الأدوار أو الارتدادات بما يخالف أنظمة البناء (لجميع المباني عدا الفلل السكنية)", dateIssued: "2026-01-27", licenseNo: "1051534905", repetition: 1, lastObjection: "2026-03-29", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 23, fileName: "251112-701.png", violationNo: "V-5490701", objectionInfo: "", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-11-12", licenseNo: "451015399937", repetition: 1, lastObjection: "2026-02-20", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 24, fileName: "251102-306.png", violationNo: "V-5436306", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 27/01/2026", description: "عدم نظافة موقع العمل أثناء العمل وبعد الانتهاء منه.", dateIssued: "2025-11-02", licenseNo: "440310717330", repetition: 1, lastObjection: "2026-01-27", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 25, fileName: "251102-532.png", violationNo: "V-5367532", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1263289 وحالته منتهي", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2025-11-02", licenseNo: "440310717330", repetition: 2, lastObjection: "2026-01-27", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 26, fileName: "251017-430.png", violationNo: "V-5211430", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 1/01/2026", description: "وجود مظلات أو هناجر خارج حدود البناء", dateIssued: "2025-10-17", licenseNo: "470120084933", repetition: 1, lastObjection: "2026-01-01", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 27, fileName: "250916-127.png", violationNo: "V-4912127", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 27/11/2025", description: "عدم تغطية المباني تحت الإنشاء حسب المواصفات والتعليمات والمواقع التي تحددها البلدية", dateIssued: "2025-09-16", licenseNo: "440310717330", repetition: 1, lastObjection: "2025-11-27", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 28, fileName: "250909-171.png", violationNo: "V-4848171", objectionInfo: "", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-09-09", licenseNo: "440310717330", repetition: 1, lastObjection: "2025-11-23", status: "معتمدة - مقبولة", amount: 2000 },
+            { id: 29, fileName: "250814-795.png", violationNo: "V-4562795", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1144314 وحالته منتهي", description: "وجود أطباق الأقمار الصناعية على واجهات المباني أو الشرفات (الشوارع التجارية)", dateIssued: "2025-08-14", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-10-18", status: "معتمدة - مقبولة", amount: 0 },
+            { id: 30, fileName: "250729-489.png", violationNo: "V-4432489", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1119416 وحالته منتهي", description: "إلقاء مخلفات البناء أو الترميم في أراضي الغير أو الأماكن العامة", dateIssued: "2025-07-29", licenseNo: "460116377930", repetition: 1, lastObjection: "2025-09-28", status: "ملغاة – تم قبول الاعتراض", amount: 10000 },
+            { id: 31, fileName: "250422-328.png", violationNo: "V-3740328", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1015638 وحالته منتهي", description: "إذا تجاوز المرخص له بالبناء حدود الترخيص تجاوزاً غير متوافق مع المسموح به في أنظمة البناء غير ما ذكر أعلاه", dateIssued: "2025-04-22", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-06-22", status: "معتمدة - مقبولة", amount: 500 },
+            { id: 32, fileName: "250422-329.png", violationNo: "V-3740329", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-1018314 وحالته منتهي", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-04-22", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-06-22", status: "ملغاة – تم قبول الاعتراض", amount: 6300 },
+            { id: 33, fileName: "250318-425.png", violationNo: "V-3525425", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-993015 وحالته منتهي", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-18", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-05-23", status: "ملغاة – تم قبول الاعتراض", amount: 7500 },
+            { id: 34, fileName: "250318-380.png", violationNo: "V-3525380", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-993014 وحالته منتهي", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-18", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-05-22", status: "ملغاة – تم قبول الاعتراض", amount: 2400 },
+            { id: 35, fileName: "250316-532.png", violationNo: "V-3511532", objectionInfo: "عزيزي المستفيد، لا يمكنكم الاعتراض على المخالفة بسبب تقديم طلب اعتراض مسبقاً برقم OBJ-993013 وحالته منتهي", description: "اذا أقيم المبنى خلافاً لمخططات المرخص بها وكان المبنى المقام غير مخالف لأنظمة البناء", dateIssued: "2025-03-16", licenseNo: "1051534905", repetition: 1, lastObjection: "2025-05-22", status: "ملغاة – تم قبول الاعتراض", amount: 1200 },
+            { id: 36, fileName: "240730-722.png", violationNo: "V-2260722", objectionInfo: "انتهت المدة النظامية المسموح بها لتقديم طلب الاعتراض وللعلم كان آخر موعد لتقديم طلب الاعتراض بتاريخ 17/10/2024", description: "عدم إصدار شهادة إمتثال المباني (للمباني على الشوارع التجارية)", dateIssued: "2024-07-30", licenseNo: "1051534905", repetition: 1, lastObjection: "2024-10-17", status: "معتمدة - مقبولة", amount: 0 }
+        ];
+
+        function calculateRemainingDays(dateString) {
+            const today = new Date(); today.setHours(0,0,0,0);
+            const targetDate = new Date(dateString); targetDate.setHours(0,0,0,0);
+            const diffTime = targetDate - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        function getRemainingText(dateString, status, objectionInfo) {
+            if (status === "ملغاة – تم قبول الاعتراض") return { text: "✅ تم قبول الاعتراض - ملغاة", class: "success" };
+            if (objectionInfo && (objectionInfo.includes("لا يمكنكم الاعتراض") || objectionInfo.includes("انتهت المدة"))) {
+                return { text: "⏰ لا يمكن الاعتراض / انتهت المدة", class: "expired" };
+            }
+            const days = calculateRemainingDays(dateString);
+            if (days < 0) return { text: "⏰ التاريخ مضى", class: "expired" };
+            if (days === 0) return { text: "⏳ اليوم آخر يوم!", class: "urgent" };
+            if (days <= 3) return { text: `⏳ باقي ${days} أيام`, class: "urgent" };
+            return { text: `⏳ باقي ${days} يوم`, class: "" };
+        }
+
+        function getStatusCardClass(status) {
+            const map = { "معتمدة - مقبولة": "status-pending", "ملغاة – تم قبول الاعتراض": "status-objected" };
+            return map[status] || "status-pending";
+        }
+        function getStatusColor(status) {
+            const map = { "معتمدة - مقبولة": "#d4873a", "ملغاة – تم قبول الاعتراض": "#4a8a6a" };
+            return map[status] || "#8a6040";
+        }
+        function getStatusEmoji(status) {
+            const map = { "معتمدة - مقبولة": "🟠", "ملغاة – تم قبول الاعتراض": "🟢" };
+            return map[status] || "⚪";
+        }
+
+        function formatAmount(amount) {
+            if (!amount || amount === 0) return "—";
+            return `${amount.toLocaleString('en')} SAR`;
+        }
+        function formatDate(dateString) { return dateString || "—"; }
+
+        function getStatusStats() {
+            const accepted = violations.filter(v => v.status === "معتمدة - مقبولة");
+            const cancelled = violations.filter(v => v.status === "ملغاة – تم قبول الاعتراض");
+            return {
+                accepted: { count: accepted.length, total: accepted.reduce((s,v)=>s+v.amount,0) },
+                cancelled: { count: cancelled.length, total: cancelled.reduce((s,v)=>s+v.amount,0) },
+                total: { count: violations.length, total: violations.reduce((s,v)=>s+v.amount,0) }
+            };
+        }
+
+        function renderStats() {
+            const container = document.getElementById('statsGrid'); if (!container) return;
+            const stats = getStatusStats();
+            container.innerHTML = `
+                <div class="stat-card pending">
+                    <span class="stat-label">🟠 معتمدة - مقبولة</span>
+                    <span class="stat-number">${stats.accepted.count}</span>
+                    <span class="stat-sub">${formatAmount(stats.accepted.total)}</span>
+                </div>
+                <div class="stat-card objected">
+                    <span class="stat-label">🟢 ملغاة – تم قبول الاعتراض</span>
+                    <span class="stat-number">${stats.cancelled.count}</span>
+                    <span class="stat-sub">${formatAmount(stats.cancelled.total)}</span>
+                </div>
+                <div class="stat-card confirmed">
+                    <span class="stat-label">📋 إجمالي المخالفات</span>
+                    <span class="stat-number">${stats.total.count}</span>
+                    <span class="stat-sub">${formatAmount(stats.total.total)}</span>
+                </div>
+            `;
+        }
+
+        function showFilteredByStatus(status) {
+            const modal = document.getElementById('statusModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            const filtered = violations.filter(v => v.status === status);
+            const total = filtered.reduce((s,v)=>s+v.amount,0);
+            modalTitle.innerHTML = `${getStatusEmoji(status)} حالة: ${status}`;
+            if (filtered.length === 0) {
+                modalBody.innerHTML = '<div class="no-results">لا توجد مخالفات في هذه الحالة</div>';
+            } else {
+                const cardsHtml = filtered.map(v => {
+                    const remaining = getRemainingText(v.lastObjection, v.status, v.objectionInfo);
+                    return `
+                        <div class="filtered-card">
+                            <div class="row">
+                                <span class="filtered-amount">${formatAmount(v.amount)}</span>
+                                <span class="filtered-date">${v.violationNo}</span>
+                            </div>
+                            <div class="filtered-desc">${v.description}</div>
+                            <div class="row" style="font-size:0.75rem; color:#b89a7a; direction:ltr;">
+                                <span>رصد: ${formatDate(v.dateIssued)}</span>
+                                <span>|</span>
+                                <span>آخر اعتراض: ${formatDate(v.lastObjection)}</span>
+                            </div>
+                            <div class="row" style="font-size:0.7rem; color:#b89a7a;">
+                                <span>الترخيص: ${v.licenseNo}</span>
+                                <span>التكرار: ${v.repetition}</span>
+                            </div>
+                            <div class="row">
+                                <span style="background:#050302; padding:0.1rem 0.5rem; border-radius:12px; color:${getStatusColor(v.status)}; font-size:0.7rem; font-weight:600;">${getStatusEmoji(v.status)} ${v.status}</span>
+                                <span style="font-size:0.65rem; color:#b89a7a;">${remaining.text}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                modalBody.innerHTML = `
+                    <div class="category-summary" style="border-color:${getStatusColor(status)};">
+                        <div class="summary-label">📊 إجمالي مخالفات حالة "${status}"</div>
+                        <div class="summary-amount">${formatAmount(total)}</div>
+                        <div class="summary-count">${filtered.length} مخالفة</div>
+                    </div>
+                    <div class="filtered-cards-grid">${cardsHtml}</div>
+                `;
+            }
+            modal.classList.add('active');
+        }
+        function closeModal() { document.getElementById('statusModal').classList.remove('active'); }
+
+        function showImageModal(fileName, id, description, dateIssued) {
+            const imageModal = document.getElementById('imageModal');
+            const img = document.getElementById('violationImage');
+            const title = document.getElementById('imageModalTitle');
+            if (fileName) {
+                img.src = BASE_URL + fileName;
+                img.alt = `صورة المخالفة #${id}`;
+                title.innerHTML = `🖼️ صورة المخالفة #${id} - ${description.substring(0,30)}... | ${formatDate(dateIssued)}`;
+            } else {
+                img.src = ''; img.alt = 'لا توجد صورة';
+                title.innerHTML = `🚫 لا توجد صورة للمخالفة #${id}`;
+            }
+            imageModal.classList.add('active');
+        }
+        function closeImageModal() {
+            const imageModal = document.getElementById('imageModal');
+            const img = document.getElementById('violationImage');
+            imageModal.classList.remove('active');
+            setTimeout(() => { if (!imageModal.classList.contains('active')) img.src = ''; }, 300);
+        }
+
+        function renderViolationCards() {
+            const grid = document.getElementById('violationsGrid'); if (!grid) return;
+            grid.innerHTML = '';
+            // الترتيب: الأحدث تاريخ رصد أولاً، والأقدم أخيراً
+            const sorted = [...violations].sort((a, b) => {
+                if (a.dateIssued === b.dateIssued) return b.id - a.id;
+                return new Date(b.dateIssued) - new Date(a.dateIssued);
+            });
+            sorted.forEach(v => {
+                const card = document.createElement('div');
+                card.className = `transfer-card ${getStatusCardClass(v.status)}`;
+                const remaining = getRemainingText(v.lastObjection, v.status, v.objectionInfo);
+                const statusColor = getStatusColor(v.status);
+                const statusEmoji = getStatusEmoji(v.status);
+
+                const cardHeader = document.createElement('div'); cardHeader.className = 'card-header';
+                const amountDiv = document.createElement('div'); amountDiv.className = 'amount-top';
+                const amountSpan = document.createElement('span'); amountSpan.className = 'amount-value-large';
+                amountSpan.textContent = formatAmount(v.amount); amountDiv.appendChild(amountSpan);
+                const serialSpan = document.createElement('div'); serialSpan.className = 'serial-number';
+                serialSpan.textContent = v.violationNo;
+                cardHeader.appendChild(amountDiv); cardHeader.appendChild(serialSpan);
+
+                const descDiv = document.createElement('div'); descDiv.className = 'desc-value'; descDiv.textContent = v.description;
+
+                // سطر التواريخ: رصد | آخر اعتراض (بدون إيموجي، صيغة yyyy-mm-dd)
+                const datesRow = document.createElement('div'); datesRow.className = 'dates-row';
+                datesRow.innerHTML = `<span class="date-item">رصد: ${formatDate(v.dateIssued)}</span><span class="date-sep">|</span><span class="date-item">آخر اعتراض: ${formatDate(v.lastObjection)}</span>`;
+
+                const metaRow = document.createElement('div'); metaRow.className = 'meta-row';
+                metaRow.innerHTML = `<span class="meta-item">🏷️ ترخيص: ${v.licenseNo}</span><span class="meta-item">🔁 تكرار: ${v.repetition}</span>`;
+
+                const objectionNote = document.createElement('div'); objectionNote.className = 'objection-note';
+                objectionNote.textContent = v.objectionInfo || 'لا توجد ملاحظات اعتراض';
+
+                const bottomRow = document.createElement('div'); bottomRow.className = 'bottom-row';
+                const statusSpan = document.createElement('span'); statusSpan.className = 'status-value';
+                statusSpan.innerHTML = `${statusEmoji} ${v.status}`;
+                statusSpan.style.color = statusColor; statusSpan.style.fontWeight = '700'; statusSpan.style.cursor = 'pointer';
+                statusSpan.addEventListener('click', e => { e.stopPropagation(); showFilteredByStatus(v.status); });
+                const remainingSpan = document.createElement('span'); remainingSpan.className = `remaining-time ${remaining.class}`; remainingSpan.textContent = remaining.text;
+                bottomRow.appendChild(statusSpan); bottomRow.appendChild(remainingSpan);
+
+                card.appendChild(cardHeader); card.appendChild(descDiv); card.appendChild(datesRow); card.appendChild(metaRow); card.appendChild(objectionNote); card.appendChild(bottomRow);
+
+                // الصورة المصغرة (fileName مستخدم هنا فقط)
+                if (v.fileName) {
+                    const thumb = document.createElement('div'); thumb.className = 'thumbnail-container';
+                    const img = document.createElement('img'); img.src = BASE_URL + v.fileName; img.alt = `صورة ${v.violationNo}`; img.loading = 'lazy';
+                    const overlay = document.createElement('span'); overlay.className = 'overlay-icon'; overlay.textContent = '🔍 اضغط للتكبير';
+                    thumb.appendChild(img); thumb.appendChild(overlay);
+                    thumb.addEventListener('click', e => { e.stopPropagation(); showImageModal(v.fileName, v.id, v.description, v.dateIssued); });
+                    card.appendChild(thumb);
+                } else {
+                    const noImg = document.createElement('div'); noImg.className = 'no-image-container'; noImg.textContent = '🖼️ لا توجد صورة للمخالفة';
+                    card.appendChild(noImg);
+                }
+
+                grid.appendChild(card);
+            });
+            if (violations.length === 0) grid.innerHTML = '<div style="background:#0f0805; padding:1.5rem; border-radius:8px; text-align:center;">لا توجد مخالفات مسجلة حالياً</div>';
+        }
+
+        function setupModalEvents() {
+            const statusModal = document.getElementById('statusModal');
+            document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+            statusModal.addEventListener('click', e => { if (e.target === statusModal) closeModal(); });
+            const imageModal = document.getElementById('imageModal');
+            document.getElementById('closeImageModalBtn').addEventListener('click', closeImageModal);
+            imageModal.addEventListener('click', e => { if (e.target === imageModal) closeImageModal(); });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') {
+                    if (statusModal.classList.contains('active')) closeModal();
+                    if (imageModal.classList.contains('active')) closeImageModal();
+                }
+            });
+        }
+
+        function init() { renderStats(); renderViolationCards(); setupModalEvents(); }
+    </script>
+</body>
+</html>
