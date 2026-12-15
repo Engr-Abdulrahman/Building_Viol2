@@ -233,6 +233,15 @@
         .objection-row .obj-decision-reject { color: #c04a3a; }
         .objection-row .obj-decision-accept { color: #4a8a6a; }
 
+        /* صف "لا يوجد طلبات اعتراض" باللون الرمادي */
+        .objection-row.no-objection {
+            color: #7a7a7a;
+            border-color: rgba(122, 122, 122, 0.3);
+            background: rgba(0, 0, 0, 0.25);
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
         .bottom-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.1rem; }
 
         .remaining-time {
@@ -496,6 +505,21 @@
             `;
         }
 
+        // دالة موحدة لبناء صف بيانات الاعتراض
+        function buildObjectionRowHtml(v) {
+            if (v.objectionRequestNo) {
+                const decisionClass = v.objectionDecision === 'قبول الاعتراض وإلغاء المخالفة' ? 'obj-decision-accept' : 'obj-decision-reject';
+                return `<div class="objection-row">
+                    <span class="obj-item">📩 ${v.objectionRequestNo}</span>
+                    <span class="obj-sep">|</span>
+                    <span class="obj-item">${v.objectionRequestDate || '—'}</span>
+                    <span class="obj-sep">|</span>
+                    <span class="obj-item ${decisionClass}">${v.objectionDecision || '—'}</span>
+                </div>`;
+            }
+            return `<div class="objection-row no-objection">لا يوجد طلبات اعتراض</div>`;
+        }
+
         function showFilteredByStatus(status) {
             const modal = document.getElementById('statusModal');
             const modalTitle = document.getElementById('modalTitle');
@@ -508,9 +532,7 @@
             } else {
                 const cardsHtml = filtered.map(v => {
                     const remaining = getRemainingText(v.lastObjection, v.status);
-                    const objHtml = v.objectionRequestNo
-                        ? `<div class="objection-row"><span class="obj-item">📩 ${v.objectionRequestNo}</span><span class="obj-sep">|</span><span class="obj-item">${v.objectionRequestDate || '—'}</span><span class="obj-sep">|</span><span class="obj-item" style="color:${v.objectionDecision === 'قبول الاعتراض وإلغاء المخالفة' ? '#4a8a6a' : '#c04a3a'}">${v.objectionDecision || '—'}</span></div>`
-                        : '';
+                    const objHtml = buildObjectionRowHtml(v);
                     return `
                         <div class="filtered-card">
                             <div class="row">
@@ -599,14 +621,10 @@
                 card.appendChild(descDiv);
                 card.appendChild(datesRow);
 
-                // صف بيانات الاعتراض (إن وُجد)
-                if (v.objectionRequestNo) {
-                    const objRow = document.createElement('div');
-                    objRow.className = 'objection-row';
-                    const decisionClass = v.objectionDecision === 'قبول الاعتراض وإلغاء المخالفة' ? 'obj-decision-accept' : 'obj-decision-reject';
-                    objRow.innerHTML = `<span class="obj-item">📩 ${v.objectionRequestNo}</span><span class="obj-sep">|</span><span class="obj-item">${v.objectionRequestDate || '—'}</span><span class="obj-sep">|</span><span class="obj-item ${decisionClass}">${v.objectionDecision || '—'}</span>`;
-                    card.appendChild(objRow);
-                }
+                // صف بيانات الاعتراض — دائماً يظهر (طلبات موجودة أو "لا يوجد طلبات اعتراض" بالرمادي)
+                const objWrapper = document.createElement('div');
+                objWrapper.innerHTML = buildObjectionRowHtml(v);
+                card.appendChild(objWrapper.firstElementChild);
 
                 card.appendChild(bottomRow);
 
