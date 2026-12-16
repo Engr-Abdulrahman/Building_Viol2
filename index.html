@@ -53,7 +53,7 @@
 
         .stats-grid {
             display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;
-            margin-bottom: 1.8rem; border-bottom: 2px solid #3d2a1a; padding-bottom: 1.2rem;
+            margin-bottom: 1.2rem; border-bottom: 2px solid #3d2a1a; padding-bottom: 1.2rem;
         }
         .stat-card {
             border-radius: 10px; padding: 0.8rem 0.5rem; text-align: center;
@@ -233,7 +233,6 @@
         .objection-row .obj-decision-reject { color: #c04a3a; }
         .objection-row .obj-decision-accept { color: #4a8a6a; }
 
-        /* صف "لا يوجد طلبات اعتراض" باللون الرمادي */
         .objection-row.no-objection {
             color: #7a7a7a;
             border-color: rgba(122, 122, 122, 0.3);
@@ -294,6 +293,62 @@
             border-top: 1px solid #3d2a1a; font-weight: 600; font-family: 'IBM Plex Sans Arabic', sans-serif;
         }
 
+        /* ===== حقل الملاحظة ===== */
+        .note-container {
+            margin-top: 0.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .note-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid #3d2a1a;
+            border-radius: 6px;
+            padding: 0.4rem 0.6rem;
+            color: #e8dcd0;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            font-size: 0.8rem;
+            resize: vertical;
+            min-height: 34px;
+            transition: border-color 0.2s ease;
+            direction: rtl;
+        }
+        .note-input:focus {
+            outline: none;
+            border-color: #c4956a;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .note-input::placeholder {
+            color: #6d5a4a;
+            font-size: 0.75rem;
+        }
+
+        /* ===== زر تصدير الملاحظات ===== */
+        .export-notes-btn {
+            display: block;
+            margin: 0 auto 1rem auto;
+            background: linear-gradient(135deg, #6d4a2a, #3d2a1a);
+            color: #e8dcd0;
+            border: 1px solid #8a6040;
+            border-radius: 8px;
+            padding: 0.6rem 1.4rem;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        .export-notes-btn:hover {
+            border-color: #c4956a;
+            background: linear-gradient(135deg, #8a6040, #4d3520);
+            transform: translateY(-2px);
+        }
+        .export-notes-btn:active {
+            transform: translateY(0);
+        }
+
         @media (max-width: 480px) {
             body { padding: 0.8rem; }
             .amount-value-large { font-size: 1.6rem; }
@@ -339,6 +394,8 @@
             </div>
 
             <div class="stats-grid" id="statsGrid"></div>
+
+            <button class="export-notes-btn" id="exportNotesBtn">📥 تصدير الملاحظات (CSV)</button>
 
             <div class="cards-grid" id="violationsGrid"></div>
 
@@ -418,6 +475,69 @@
             { id: 36, fileName: "240730-722.png", violationNo: "V-2260722", description: "عدم إصدار شهادة إمتثال المباني (للمباني على الشوارع التجارية)", dateIssued: "2024-07-30", lastObjection: "2024-10-17", status: "معتمدة - مقبولة", amount: 0, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null }
         ];
 
+        // ===== إدارة الملاحظات (localStorage) =====
+        const NOTES_STORAGE_KEY = 'violation_notes_v1';
+
+        function loadNotes() {
+            try {
+                const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                console.error('خطأ في قراءة الملاحظات:', e);
+                return {};
+            }
+        }
+
+        function saveNotes(notes) {
+            try {
+                localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+            } catch (e) {
+                console.error('خطأ في حفظ الملاحظات:', e);
+            }
+        }
+
+        let notesCache = loadNotes();
+
+        function getNote(violationNo) {
+            return notesCache[violationNo] || '';
+        }
+
+        function setNote(violationNo, value) {
+            if (value && value.trim() !== '') {
+                notesCache[violationNo] = value;
+            } else {
+                delete notesCache[violationNo];
+            }
+            saveNotes(notesCache);
+        }
+
+        function exportNotesCsv() {
+            const rows = [['رقم المخالفة', 'الملاحظة']];
+            violations.forEach(v => {
+                const note = getNote(v.violationNo);
+                if (note && note.trim() !== '') {
+                    rows.push([v.violationNo, note.replace(/\r?\n/g, ' ')]);
+                }
+            });
+            if (rows.length === 1) {
+                alert('لا توجد ملاحظات مكتوبة للتصدير.');
+                return;
+            }
+            const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const now = new Date();
+            const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+            a.href = url;
+            a.download = `ملاحظات_المخالفات_${stamp}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ===== دوال مساعدة =====
         function calculateRemainingDays(dateString) {
             const today = new Date(); today.setHours(0,0,0,0);
             const targetDate = new Date(dateString); targetDate.setHours(0,0,0,0);
@@ -505,7 +625,6 @@
             `;
         }
 
-        // دالة موحدة لبناء صف بيانات الاعتراض
         function buildObjectionRowHtml(v) {
             if (v.objectionRequestNo) {
                 const decisionClass = v.objectionDecision === 'قبول الاعتراض وإلغاء المخالفة' ? 'obj-decision-accept' : 'obj-decision-reject';
@@ -533,6 +652,7 @@
                 const cardsHtml = filtered.map(v => {
                     const remaining = getRemainingText(v.lastObjection, v.status);
                     const objHtml = buildObjectionRowHtml(v);
+                    const noteText = getNote(v.violationNo);
                     return `
                         <div class="filtered-card">
                             <div class="row">
@@ -542,6 +662,7 @@
                             <div class="filtered-desc">${v.description}</div>
                             <div class="filtered-dates">رصد: ${formatDate(v.dateIssued)} | آخر اعتراض: ${formatDate(v.lastObjection)}</div>
                             ${objHtml}
+                            ${noteText ? `<div class="filtered-desc" style="color:#c4956a; font-size:0.8rem; border-top:1px dashed #3d2a1a; padding-top:0.3rem;">📝 ${noteText}</div>` : ''}
                             <div class="row">
                                 <span style="background:#050302; padding:0.1rem 0.5rem; border-radius:12px; color:${getStatusColor(v.status)}; font-size:0.7rem; font-weight:600;">${getStatusEmoji(v.status)} ${v.status}</span>
                                 <span style="font-size:0.65rem; color:#b89a7a;">${remaining.text}</span>
@@ -621,10 +742,33 @@
                 card.appendChild(descDiv);
                 card.appendChild(datesRow);
 
-                // صف بيانات الاعتراض — دائماً يظهر (طلبات موجودة أو "لا يوجد طلبات اعتراض" بالرمادي)
+                // صف بيانات الاعتراض
                 const objWrapper = document.createElement('div');
                 objWrapper.innerHTML = buildObjectionRowHtml(v);
                 card.appendChild(objWrapper.firstElementChild);
+
+                // ===== حقل الملاحظة =====
+                const noteContainer = document.createElement('div');
+                noteContainer.className = 'note-container';
+                const noteInput = document.createElement('textarea');
+                noteInput.className = 'note-input';
+                noteInput.placeholder = '✍️ اكتب ملاحظة بخصوص هذه المخالفة...';
+                noteInput.rows = 1;
+                noteInput.value = getNote(v.violationNo);
+                noteInput.addEventListener('click', e => e.stopPropagation());
+                noteInput.addEventListener('input', e => {
+                    setNote(v.violationNo, e.target.value);
+                    noteInput.style.height = 'auto';
+                    noteInput.style.height = Math.min(noteInput.scrollHeight, 120) + 'px';
+                });
+                if (noteInput.value) {
+                    setTimeout(() => {
+                        noteInput.style.height = 'auto';
+                        noteInput.style.height = Math.min(noteInput.scrollHeight, 120) + 'px';
+                    }, 0);
+                }
+                noteContainer.appendChild(noteInput);
+                card.appendChild(noteContainer);
 
                 card.appendChild(bottomRow);
 
@@ -665,7 +809,13 @@
             });
         }
 
-        function init() { renderStats(); renderViolationCards(); setupModalEvents(); }
+        function init() {
+            renderStats();
+            renderViolationCards();
+            setupModalEvents();
+            const exportBtn = document.getElementById('exportNotesBtn');
+            if (exportBtn) exportBtn.addEventListener('click', exportNotesCsv);
+        }
     </script>
 </body>
 </html>
